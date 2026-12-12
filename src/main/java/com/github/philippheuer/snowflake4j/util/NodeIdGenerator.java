@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.net.NetworkInterface;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +16,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 public class NodeIdGenerator {
@@ -55,19 +57,63 @@ public class NodeIdGenerator {
      * @return true if it's running in a container
      */
     public static Boolean isRunningInsideContainer() {
-        // oci container runtime
-        if (!System.getProperty("os.name", "generic").contains("win") && new File("/run/.containerenv").exists()) {
+        if (System.getProperty("os.name", "generic").toLowerCase(Locale.ROOT).contains("win")) {
+            return false;
+        }
+
+        // kubernetes
+        if (System.getenv("KUBERNETES_SERVICE_HOST") != null) {
             return true;
         }
 
-        // docker container
-        try (Stream<String> stream = Files.lines(Paths.get("/proc/1/cgroup"))) {
-            return stream.anyMatch(line -> line.contains("/docker"));
-        } catch (IOException e) {
-            // ignore
+        // podman / docker marker files
+        if (new File("/run/.containerenv").exists() || new File("/.dockerenv").exists()) {
+            return true;
         }
 
-        return false;
+        // cgroup v1
+        if (fileContainsAny("/proc/1/cgroup", "/docker", "/kubepods", "/containerd", "/libpod")) {
+            return true;
+        }
+
+        // cgroup v2 (cgroup path is "/"): check if the root mount is a container runtime overlay
+        return isRootMountContainerOverlay();
+    }
+
+    private static boolean isRootMountContainerOverlay() {
+        try (Stream<String> stream = Files.lines(Paths.get("/proc/self/mountinfo"))) {
+            return stream.anyMatch(line -> {
+                // format: id parent major:minor root mountpoint options [optional...] - fstype source superoptions
+                int separator = line.indexOf(" - ");
+                if (separator < 0) {
+                    return false;
+                }
+                String[] mountFields = line.substring(0, separator).split(" ");
+                String[] fsFields = line.substring(separator + 3).split(" ");
+                if (mountFields.length < 5 || !"/".equals(mountFields[4]) || fsFields.length < 3 || !fsFields[0].contains("overlay")) {
+                    return false;
+                }
+                String superOptions = fsFields[2];
+                return superOptions.contains("/docker/") || superOptions.contains("/containerd/") || superOptions.contains("/containers/storage/");
+            });
+        } catch (IOException | UncheckedIOException e) {
+            return false;
+        }
+    }
+
+    private static boolean fileContainsAny(String path, String... needles) {
+        try (Stream<String> stream = Files.lines(Paths.get(path))) {
+            return stream.anyMatch(line -> {
+                for (String needle : needles) {
+                    if (line.contains(needle)) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+        } catch (IOException | UncheckedIOException e) {
+            return false;
+        }
     }
 
     @SneakyThrows

@@ -1,8 +1,6 @@
 package com.github.philippheuer.snowflake4j.util;
 
-import org.apache.commons.lang3.BitField;
-
-public class SnowflakeBitField extends BitField {
+public class SnowflakeBitField {
 
     private final long mask;
     private final long shiftCount;
@@ -15,7 +13,6 @@ public class SnowflakeBitField extends BitField {
      *  that this BitField operates on
      */
     public SnowflakeBitField(final Long mask) {
-        super(mask.intValue());
         this.mask = mask;
         this.shiftCount = mask == 0 ? 0 : Long.numberOfTrailingZeros(mask);
     }
@@ -70,9 +67,19 @@ public class SnowflakeBitField extends BitField {
      * <p>Retrieves the highest possible value for this field.</p>
      *
      * @return the highest possible value for this field
+     * @throws ArithmeticException if the field is wider than 31 bits, use {@link #getMaxLongValue()} instead
      */
     public int getMaxValue() {
-        return (1 << shiftCount) - 1;
+        return Math.toIntExact(getMaxLongValue());
+    }
+
+    /**
+     * <p>Retrieves the highest possible value for this field.</p>
+     *
+     * @return the highest possible value for this field
+     */
+    public long getMaxLongValue() {
+        return mask >>> shiftCount;
     }
 
 }

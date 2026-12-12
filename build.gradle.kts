@@ -45,7 +45,4 @@ projectConfiguration {
 dependencies {
     // annotations
     compileOnly("org.jetbrains:annotations:26.1.0")
-
-    // bitfield
-    api("org.apache.commons:commons-lang3:3.22.0")
 }

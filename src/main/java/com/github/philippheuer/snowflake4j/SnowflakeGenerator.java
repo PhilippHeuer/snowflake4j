@@ -18,7 +18,7 @@ public class SnowflakeGenerator {
 
     @Setter
     @Getter
-    private static SnowflakeGenerator instance = SnowflakeGenerator.builder().epochOffset(1601510400000L).build();
+    private static volatile SnowflakeGenerator instance = SnowflakeGenerator.builder().epochOffset(1601510400000L).build();
 
     private final int nodeId;
 
@@ -30,7 +30,10 @@ public class SnowflakeGenerator {
 
     @Builder
     public SnowflakeGenerator(@Nullable Integer nodeId, @Nullable Long epochOffset) {
-        this.nodeId = Optional.ofNullable(nodeId).orElse(NodeIdGenerator.getNodeId().hashCode() % Snowflake.NODEID_BITFIELD.getMaxValue());
+        if (nodeId != null && nodeId < 0) {
+            throw new IllegalArgumentException("NodeID must not be negative");
+        }
+        this.nodeId = Optional.ofNullable(nodeId).orElseGet(() -> Math.floorMod(NodeIdGenerator.getNodeId().hashCode(), Snowflake.NODEID_BITFIELD.getMaxValue() + 1));
         this.epochOffset = Optional.ofNullable(epochOffset).orElse(420070400000L);
         lastTimestamp = Instant.ofEpochMilli(System.currentTimeMillis() - 1000);
         sequence = 0;
@@ -46,7 +49,7 @@ public class SnowflakeGenerator {
 
         if (timestamp.equals(lastTimestamp)) {
             // 2+ executions in the current millisecond / increase sequence by one
-            sequence = (sequence + 1) & Snowflake.NODEID_BITFIELD.getMaxValue();
+            sequence = (sequence + 1) & Snowflake.SEQUENCE_BITFIELD.getMaxValue();
             if (sequence == 0) {
                 // Sequence Exhausted, wait till next millisecond.
                 timestamp = waitNextMillis(timestamp);
