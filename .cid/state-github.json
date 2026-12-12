@@ -1,7 +1,7 @@
 {
   "workflows": {
     "Nightly": {
-      "version": "0.13.14",
+      "version": "0.14.0",
       "name": "Nightly",
       "name_slug": "nightly",
       "job_timeout": 20,
@@ -266,8 +266,8 @@
         "pkg:github/cidverse/cid": {
           "id": "cidverse/cid",
           "type": "github",
-          "version": "0.13.14",
-          "hash": "5c56dc73128e709c8f9ca954f2e30fb039583c79639b04f02038c960cc138372",
+          "version": "0.14.0",
+          "hash": "fe240f2494df45bb667e2c4883d7a885c35775a0a42834b5b81f1a8707d5509a",
           "gpg-fingerprint": "76A4948E69C62589C7B0AB84E414434DF5371FB6"
         }
       },
@@ -283,7 +283,7 @@
       ]
     },
     "Pull Request": {
-      "version": "0.13.14",
+      "version": "0.14.0",
       "name": "Pull Request",
       "name_slug": "pull-request",
       "job_timeout": 20,
@@ -545,8 +545,8 @@
         "pkg:github/cidverse/cid": {
           "id": "cidverse/cid",
           "type": "github",
-          "version": "0.13.14",
-          "hash": "5c56dc73128e709c8f9ca954f2e30fb039583c79639b04f02038c960cc138372",
+          "version": "0.14.0",
+          "hash": "fe240f2494df45bb667e2c4883d7a885c35775a0a42834b5b81f1a8707d5509a",
           "gpg-fingerprint": "76A4948E69C62589C7B0AB84E414434DF5371FB6"
         }
       },
@@ -562,7 +562,7 @@
       ]
     },
     "Release": {
-      "version": "0.13.14",
+      "version": "0.14.0",
       "name": "Release",
       "name_slug": "release",
       "job_timeout": 20,
@@ -1278,8 +1278,8 @@
         "pkg:github/cidverse/cid": {
           "id": "cidverse/cid",
           "type": "github",
-          "version": "0.13.14",
-          "hash": "5c56dc73128e709c8f9ca954f2e30fb039583c79639b04f02038c960cc138372",
+          "version": "0.14.0",
+          "hash": "fe240f2494df45bb667e2c4883d7a885c35775a0a42834b5b81f1a8707d5509a",
           "gpg-fingerprint": "76A4948E69C62589C7B0AB84E414434DF5371FB6"
         }
       },
@@ -1295,7 +1295,7 @@
       ]
     },
     "Main": {
-      "version": "0.13.14",
+      "version": "0.14.0",
       "name": "Main",
       "name_slug": "main",
       "job_timeout": 20,
@@ -1738,8 +1738,8 @@
         "pkg:github/cidverse/cid": {
           "id": "cidverse/cid",
           "type": "github",
-          "version": "0.13.14",
-          "hash": "5c56dc73128e709c8f9ca954f2e30fb039583c79639b04f02038c960cc138372",
+          "version": "0.14.0",
+          "hash": "fe240f2494df45bb667e2c4883d7a885c35775a0a42834b5b81f1a8707d5509a",
           "gpg-fingerprint": "76A4948E69C62589C7B0AB84E414434DF5371FB6"
         }
       },
