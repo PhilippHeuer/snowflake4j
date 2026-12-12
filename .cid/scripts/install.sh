@@ -9,9 +9,10 @@ GPG_FINGERPRINT="${3:-}"
 # variables
 TMP_DIR="$(mktemp -d)"
 BIN_DIR="/usr/local/bin"
-BASE_URL="${CID_MIRROR_URL:-https://github.com/cidverse/cid/releases/download}"
+BASE_URL='https://github.com/cidverse/cid/releases/download'
 BINARY_URL="${BASE_URL}/v${CID_VERSION}/linux_amd64"
 SIG_URL="${BINARY_URL}.asc"
+CURL_ARGS=(-fsSL)
 
 # github actions
 if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
@@ -23,8 +24,8 @@ fi
 
 # download
 echo "Fetching binary and signature [$CID_VERSION]..."
-curl -sSL -o "$TMP_DIR/cid" "$BINARY_URL"
-curl -sSL -o "$TMP_DIR/cid.asc" "$SIG_URL"
+curl "${CURL_ARGS[@]}" -o "$TMP_DIR/cid" "$BINARY_URL"
+curl "${CURL_ARGS[@]}" -o "$TMP_DIR/cid.asc" "$SIG_URL"
 
 # sha256 integrity
 if [[ -n "${CID_SHA256}" ]]; then
