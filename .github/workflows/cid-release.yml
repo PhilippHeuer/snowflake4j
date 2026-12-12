@@ -480,6 +480,112 @@ jobs:
           if-no-files-found: ignore
           compression-level: 6
           include-hidden-files: true
+  # gradle-publish [snowflake4j]
+  gradle-publish-snowflake4j:
+    name: 'gradle-publish [snowflake4j]'
+    runs-on: ubuntu-26.04
+    needs: [betterleaks-scan, gradle-build-snowflake4j, gradle-test-snowflake4j, maven-bundle-sign-snowflake4j, sbom-merge-snowflake4j, semgrep-scan, syft-sbom-snowflake4j]
+    permissions:
+      actions: read # required: query workflow run metadata
+      contents: read # required: checkout / repository metadata
+      id-token: write # required: provenance signing
+    timeout-minutes: 20
+    environment:
+      name: 'release'
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-telemetry: true
+          egress-policy: "${{ env.EGRESS_POLICY }}"
+          allowed-endpoints: >-
+            repo.maven.apache.org:443
+            repo1.maven.org:443
+            kotlinlang.org:443
+            plugins.gradle.org:443
+            plugins-artifacts.gradle.org:443
+            services.gradle.org:443
+            downloads.gradle.org:443
+            jcenter.bintray.com:443
+            javadoc.io:443
+            www.javadocs.dev:443
+            central.sonatype.com:443
+            maven.pkg.github.com:443
+            *.actions.githubusercontent.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            *.rekor.sigstore.dev:443
+            timestamp.sigstore.dev:443
+            keyserver.ubuntu.com:443
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            uploads.github.com:443
+            raw.githubusercontent.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Prepare Tooling
+        shell: bash
+        run: bash .cid/scripts/install.sh "0.14.0" "fe240f2494df45bb667e2c4883d7a885c35775a0a42834b5b81f1a8707d5509a" "76A4948E69C62589C7B0AB84E414434DF5371FB6"
+      - name: Download Inputs > gradle-build-snowflake4j
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: "gradle-build-snowflake4j-${{ github.run_id }}"
+          path: ".dist/gradle-build-snowflake4j"
+        continue-on-error: true
+      - name: Download Inputs > maven-bundle-sign-snowflake4j
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: "maven-bundle-sign-snowflake4j-${{ github.run_id }}"
+          path: ".dist/maven-bundle-sign-snowflake4j"
+        continue-on-error: true
+      - name: Action - gradle-publish [snowflake4j]
+        env:
+          CID_WORKFLOW: "${{ env.CID_WORKFLOW }}"
+          CID_LOGLEVEL: "${{ env.CID_LOGLEVEL }}"
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          WRAPPER_VERIFICATION: "${{ secrets.WRAPPER_VERIFICATION || vars.WRAPPER_VERIFICATION }}"
+          MAVEN_VERSION: "${{ secrets.MAVEN_VERSION || vars.MAVEN_VERSION }}"
+          MAVEN_REPO_URL: "${{ secrets.MAVEN_REPO_URL || vars.MAVEN_REPO_URL }}"
+          MAVEN_REPO_USERNAME: "${{ secrets.MAVEN_REPO_USERNAME }}"
+          MAVEN_REPO_PASSWORD: "${{ secrets.MAVEN_REPO_PASSWORD }}"
+          MAVEN_REPO_HEADER_NAME: "${{ secrets.MAVEN_REPO_HEADER_NAME || vars.MAVEN_REPO_HEADER_NAME }}"
+          MAVEN_REPO_HEADER_VALUE: "${{ secrets.MAVEN_REPO_HEADER_VALUE }}"
+          MAVEN_REPO_RELEASE_URL: "${{ secrets.MAVEN_REPO_RELEASE_URL || vars.MAVEN_REPO_RELEASE_URL }}"
+          MAVEN_REPO_RELEASE_USERNAME: "${{ secrets.MAVEN_REPO_RELEASE_USERNAME }}"
+          MAVEN_REPO_RELEASE_PASSWORD: "${{ secrets.MAVEN_REPO_RELEASE_PASSWORD }}"
+          MAVEN_REPO_RELEASE_HEADER_NAME: "${{ secrets.MAVEN_REPO_RELEASE_HEADER_NAME || vars.MAVEN_REPO_RELEASE_HEADER_NAME }}"
+          MAVEN_REPO_RELEASE_HEADER_VALUE: "${{ secrets.MAVEN_REPO_RELEASE_HEADER_VALUE }}"
+          MAVEN_REPO_SNAPSHOT_URL: "${{ secrets.MAVEN_REPO_SNAPSHOT_URL || vars.MAVEN_REPO_SNAPSHOT_URL }}"
+          MAVEN_REPO_SNAPSHOT_USERNAME: "${{ secrets.MAVEN_REPO_SNAPSHOT_USERNAME }}"
+          MAVEN_REPO_SNAPSHOT_PASSWORD: "${{ secrets.MAVEN_REPO_SNAPSHOT_PASSWORD }}"
+          MAVEN_REPO_SNAPSHOT_HEADER_NAME: "${{ secrets.MAVEN_REPO_SNAPSHOT_HEADER_NAME || vars.MAVEN_REPO_SNAPSHOT_HEADER_NAME }}"
+          MAVEN_REPO_SNAPSHOT_HEADER_VALUE: "${{ secrets.MAVEN_REPO_SNAPSHOT_HEADER_VALUE }}"
+          MAVEN_GPG_SIGN_PRIVATEKEY: "${{ secrets.MAVEN_GPG_SIGN_PRIVATEKEY }}"
+          MAVEN_GPG_SIGN_PASSWORD: "${{ secrets.MAVEN_GPG_SIGN_PASSWORD }}"
+          MAVEN_GPG_SIGN_KEYID: "${{ secrets.MAVEN_GPG_SIGN_KEYID }}"
+          MAVEN_CENTRAL_PUBLISHING_TYPE: "${{ secrets.MAVEN_CENTRAL_PUBLISHING_TYPE || vars.MAVEN_CENTRAL_PUBLISHING_TYPE }}"
+          CID_SIGSTORE_SIGN: "${{ secrets.CID_SIGSTORE_SIGN || vars.CID_SIGSTORE_SIGN }}"
+        run: |
+          cid --log-level=${CID_LOGLEVEL:-info} plan execute --state-file ".cid/state-github.json" --state-wf-name "release" --step "gradle-publish-snowflake4j"
+      - name: Upload Outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: "gradle-publish-snowflake4j-${{ github.run_id }}"
+          path: ".dist/gradle-publish-snowflake4j/"
+          retention-days: 1
+          if-no-files-found: ignore
+          compression-level: 6
+          include-hidden-files: true
   # sigstore-sign
   sigstore-sign:
     name: 'sigstore-sign'
