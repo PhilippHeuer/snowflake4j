@@ -965,6 +965,193 @@
           },
           {
             "id": "7",
+            "name": "gradle-publish [snowflake4j]",
+            "slug": "gradle-publish-snowflake4j",
+            "stage": "publish",
+            "scope": "module",
+            "action": "builtin://actions/gradle-publish",
+            "module": "gradle-build-gradle-kts",
+            "module-dir": ".",
+            "run-after": [
+              "betterleaks-scan",
+              "gradle-build-snowflake4j",
+              "gradle-test-snowflake4j",
+              "maven-bundle-sign-snowflake4j",
+              "sbom-merge-snowflake4j",
+              "semgrep-scan",
+              "syft-sbom-snowflake4j"
+            ],
+            "run-after-by-name": [
+              "betterleaks-scan",
+              "gradle-build [snowflake4j]",
+              "gradle-test [snowflake4j]",
+              "maven-bundle-sign [snowflake4j]",
+              "sbom-merge [snowflake4j]",
+              "semgrep-scan",
+              "syft-sbom [snowflake4j]"
+            ],
+            "uses-output-of": [
+              "gradle-build-snowflake4j",
+              "maven-bundle-sign-snowflake4j"
+            ],
+            "uses-output-of-by-name": [
+              "gradle-build [snowflake4j]",
+              "maven-bundle-sign [snowflake4j]"
+            ],
+            "environment": "release",
+            "access": {
+              "env": [
+                {
+                  "name": "WRAPPER_VERIFICATION"
+                },
+                {
+                  "name": "MAVEN_VERSION"
+                },
+                {
+                  "name": "MAVEN_REPO_URL"
+                },
+                {
+                  "name": "MAVEN_REPO_USERNAME",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_PASSWORD",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_HEADER_NAME"
+                },
+                {
+                  "name": "MAVEN_REPO_HEADER_VALUE",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_RELEASE_URL"
+                },
+                {
+                  "name": "MAVEN_REPO_RELEASE_USERNAME",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_RELEASE_PASSWORD",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_RELEASE_HEADER_NAME"
+                },
+                {
+                  "name": "MAVEN_REPO_RELEASE_HEADER_VALUE",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_SNAPSHOT_URL"
+                },
+                {
+                  "name": "MAVEN_REPO_SNAPSHOT_USERNAME",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_SNAPSHOT_PASSWORD",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_REPO_SNAPSHOT_HEADER_NAME"
+                },
+                {
+                  "name": "MAVEN_REPO_SNAPSHOT_HEADER_VALUE",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_GPG_SIGN_PRIVATEKEY",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_GPG_SIGN_PASSWORD",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_GPG_SIGN_KEYID",
+                  "secret": true
+                },
+                {
+                  "name": "MAVEN_CENTRAL_PUBLISHING_TYPE"
+                },
+                {
+                  "name": "CID_SIGSTORE_SIGN"
+                },
+                {
+                  "name": "^GITHUB_ACTOR$",
+                  "pattern": true
+                },
+                {
+                  "name": "GITHUB_TOKEN",
+                  "secret": true
+                },
+                {
+                  "name": "^ACTIONS_ID_TOKEN_REQUEST_URL$",
+                  "pattern": true
+                },
+                {
+                  "name": "^ACTIONS_ID_TOKEN_REQUEST_TOKEN$",
+                  "pattern": true,
+                  "secret": true
+                },
+                {
+                  "name": "^SIGSTORE_ID_TOKEN$",
+                  "pattern": true,
+                  "secret": true
+                }
+              ],
+              "executables": [
+                {
+                  "name": "java",
+                  "constraint": "\u003e= 21.0.0-0"
+                }
+              ],
+              "network": [
+                "repo.maven.apache.org:443",
+                "repo1.maven.org:443",
+                "kotlinlang.org:443",
+                "plugins.gradle.org:443",
+                "plugins-artifacts.gradle.org:443",
+                "services.gradle.org:443",
+                "downloads.gradle.org:443",
+                "jcenter.bintray.com:443",
+                "javadoc.io:443",
+                "www.javadocs.dev:443",
+                "central.sonatype.com:443",
+                "maven.pkg.github.com:443",
+                "*.actions.githubusercontent.com:443",
+                "tuf-repo-cdn.sigstore.dev:443",
+                "fulcio.sigstore.dev:443",
+                "rekor.sigstore.dev:443",
+                "*.rekor.sigstore.dev:443",
+                "timestamp.sigstore.dev:443"
+              ],
+              "idTokens": [
+                {
+                  "name": "SIGSTORE_ID_TOKEN",
+                  "audience": "sigstore"
+                }
+              ]
+            },
+            "inputs": {
+              "artifacts": [
+                {
+                  "type": "maven-bundle",
+                  "format": "zip"
+                },
+                {
+                  "type": "maven-release-bundle",
+                  "format": "zip"
+                }
+              ]
+            },
+            "outputs": {},
+            "order": 7
+          },
+          {
+            "id": "8",
             "name": "sigstore-sign",
             "slug": "sigstore-sign",
             "stage": "publish",
@@ -1089,10 +1276,10 @@
                 }
               ]
             },
-            "order": 7
+            "order": 8
           },
           {
-            "id": "8",
+            "id": "9",
             "name": "changelog-generate",
             "slug": "changelog-generate",
             "stage": "publish",
@@ -1144,10 +1331,10 @@
                 }
               ]
             },
-            "order": 8
+            "order": 9
           },
           {
-            "id": "9",
+            "id": "10",
             "name": "github-release-publish",
             "slug": "github-release-publish",
             "stage": "publish",
@@ -1235,7 +1422,7 @@
               ]
             },
             "outputs": {},
-            "order": 9
+            "order": 10
           }
         ]
       },
